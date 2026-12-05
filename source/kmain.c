@@ -51,7 +51,7 @@ static void demo_functions_and_framebuffer(void)
     fb_write_int(-12345);
     fb_write_string("\nhex number              = ");
     fb_write_hex(0xCAFEBABE);
-    fb_write_string("\n\n");
+    fb_write_string("\n");
 
     for (i = 0; i < 16; i++) {                 /* colour palette */
         fb_set_color(WHITE, (u8int)i);
@@ -60,19 +60,19 @@ static void demo_functions_and_framebuffer(void)
     fb_set_color(LIGHT_GREY, BLACK);
     fb_write_string("\n");
 
-    fb_move(30, 14);                           /* cursor positioning */
+    fb_move(30, 10);                           /* cursor positioning */
     fb_set_color(YELLOW, RED);
-    fb_write_string(" fb_move(30, 14) ");
-    fb_write_cell(0, 24, '*', BLACK, LIGHT_GREEN); /* corner cell */
+    fb_write_string(" fb_move(30, 10) ");
 
-    fb_move(0, 16);
+    fb_move(0, 11);
     fb_set_color(LIGHT_CYAN, BLACK);
-    fb_write_string("Scrolling test: 12 more lines follow...\n");
-    for (i = 1; i <= 12; i++) {
+    fb_write_string("Scrolling test: 14 more lines follow...\n");
+    for (i = 1; i <= 14; i++) {
         fb_write_string("line ");
         fb_write_uint(i);
         fb_write_char('\n');
     }
+    fb_write_cell(79, 24, '*', BLACK, LIGHT_GREEN); /* corner cell */
     fb_set_color(LIGHT_GREY, BLACK);
     halt_forever();
 }
