@@ -18,8 +18,8 @@ Worksheet 2/
 ├── README.md
 ├── drivers/     frame_buffer, io, pic, interrupts, keyboard, types, ...
 ├── source/      loader.s, link.ld, kmain.c, functions, kstring, terminal
-├── iso/boot/grub/   menu.lst, stage2_eltorito
-└── screenshots/
+└──iso/boot/grub/   menu.lst, stage2_eltorito
+
 ```
 
 One `kmain.c` contains four test kernels chosen at build time with `DEMO`:
@@ -45,15 +45,13 @@ OBJECTS = source/loader.o \
           ...
 ```
 
-📸 **SCREENSHOT B-A** — `Makefile`, **lines 10–22** (object list)
+<img width="627" height="284" alt="image" src="https://github.com/user-attachments/assets/2d4c1117-51a5-4951-ad66-e49e0336c4ae" />
 
-![B-A Makefile object list](screenshots/B-A.png)
 
 The C flags make GCC produce code that can run with no operating system underneath it: `-m32` (32-bit), `-ffreestanding -nostdlib -nostdinc` (no C library or headers), `-fno-stack-protector -fno-pie -fno-pic` (no features that need runtime support), and `-Wall -Wextra -Werror` (warnings are errors). The linker uses the custom script `source/link.ld`.
 
-📸 **SCREENSHOT B-B** — `Makefile`, **lines 25–31** (compiler, linker and assembler flags)
+<img width="784" height="154" alt="image" src="https://github.com/user-attachments/assets/54ef0bf2-cea9-4d60-83a9-a7e6dc0716ed" />
 
-![B-B Makefile flags](screenshots/B-B.png)
 
 `DEMO` selects which test kernel is compiled. `kmain.o` depends on a stamp file `.demo-<n>`, so changing `DEMO` always rebuilds it:
 
@@ -62,25 +60,21 @@ source/kmain.o: source/kmain.c .demo-$(DEMO)
 > $(CC) $(CFLAGS) -DDEMO=$(DEMO) $< -o $@
 ```
 
-📸 **SCREENSHOT B-C** — `Makefile`, **lines 43–44**
+<img width="512" height="52" alt="image" src="https://github.com/user-attachments/assets/b6b36451-66f6-4d9d-b3d4-f2c714f32952" />
 
-![B-C Makefile DEMO rule](screenshots/B-C.png)
 
 The ISO rule copies `kernel.elf` into `iso/boot/` and builds a bootable CD image with GRUB Legacy's `stage2_eltorito` boot file (the `GRUB=2` branch builds it with `grub-mkrescue` instead):
 
-📸 **SCREENSHOT B-D** — `Makefile`, **lines 49–68** (ISO creation)
+<img width="1229" height="439" alt="image" src="https://github.com/user-attachments/assets/958357a7-51be-4928-8a88-c9a526e407b3" />
 
-![B-D Makefile ISO rule](screenshots/B-D.png)
 
 Two run targets are provided. `make run` boots headless and writes a CPU trace to `logQ.txt`. `make run-curses` boots in QEMU's curses display so the text framebuffer is shown, and opens a monitor on telnet port 45454 so QEMU can be quit from a second terminal:
 
-📸 **SCREENSHOT B-E** — `Makefile`, **lines 70–81** (run targets)
+<img width="862" height="270" alt="image" src="https://github.com/user-attachments/assets/99442252-8253-4a62-ab2f-0c781416d32f" />
 
-![B-E Makefile run targets](screenshots/B-E.png)
 
-📸 **SCREENSHOT B-F** — terminal: output of `make clean && make`
+<img width="1645" height="490" alt="image" src="https://github.com/user-attachments/assets/7d109203-552b-4d8d-806b-9c6f64cd64d1" />
 
-![B-F make output](screenshots/B-F.png)
 
 ---
 
@@ -103,33 +97,29 @@ loader:
     mov eax, 0xCAFEBABE
 ```
 
-📸 **SCREENSHOT P1T1-A** — `source/loader.s`, **lines 25–32** (multiboot header and entry point)
+<img width="762" height="171" alt="image" src="https://github.com/user-attachments/assets/ff34d635-7d1b-4139-850b-8bb855cf4e30" />
 
-![P1T1-A loader.s header](screenshots/P1T1-A.png)
 
 ### Linker script (`link.ld`)
 
 A normal link would place code at a default address that is unusable here. The linker script sets the load address to 1 MB, aligns each section to 4 KB, collects `.text`, `.rodata`, `.data` and `.bss` from all object files, discards compiler metadata, and names `loader` as the entry symbol with `ENTRY(loader)`. Because `loader.o` is linked first, its `.text` section (which starts with the multiboot header) is at the very start of the output file.
 
-📸 **SCREENSHOT P1T1-B** — `source/link.ld`, **lines 1–9**
+<img width="821" height="183" alt="image" src="https://github.com/user-attachments/assets/bf1aff53-ec4b-4a31-a673-5ab164805622" />
 
-![P1T1-B link.ld](screenshots/P1T1-B.png)
 
 ### GRUB configuration (`menu.lst`)
 
 `menu.lst` tells GRUB Legacy which kernel to load. `timeout=0` boots immediately and `kernel /boot/kernel.elf` names the file inside the ISO:
 
-📸 **SCREENSHOT P1T1-C** — `iso/boot/grub/menu.lst`, **lines 1–5**
+<img width="362" height="142" alt="image" src="https://github.com/user-attachments/assets/cdd46264-5169-4cb4-a325-b9bc42580a7d" />
 
-![P1T1-C menu.lst](screenshots/P1T1-C.png)
 
 ### Booting and verifying `EAX`
 
 `make run` builds `os.iso` and boots it in QEMU with `-d cpu -D logQ.txt`, which writes the CPU register state to a log file. Because the kernel loops forever (or, in later tasks, waits for input), the run is ended with `Ctrl-C`:
 
-📸 **SCREENSHOT P1T1-D** — terminal: `make clean && make run` (press `Ctrl-C` after about 3 seconds)
+<img width="595" height="603" alt="image" src="https://github.com/user-attachments/assets/e7df75ec-a77f-466f-b72e-0a8ca5001acd" />
 
-![P1T1-D make run](screenshots/P1T1-D.png)
 
 Searching the log for the value written by the kernel proves the machine booted into the kernel and executed `mov eax, 0xCAFEBABE`:
 
@@ -137,9 +127,8 @@ Searching the log for the value written by the kernel proves the machine booted 
 grep -i "eax=cafebabe" logQ.txt | head -3
 ```
 
-📸 **SCREENSHOT P1T1-E** — terminal: output of the `grep` command above
+<img width="825" height="31" alt="image" src="https://github.com/user-attachments/assets/53da52c2-037b-44d2-89c3-0fd3ea4d54ee" />
 
-![P1T1-E grep result](screenshots/P1T1-E.png)
 
 ---
 
@@ -157,15 +146,13 @@ kernel_stack:
     mov esp, kernel_stack + KERNEL_STACK_SIZE
 ```
 
-📸 **SCREENSHOT P1T2-A** — `source/loader.s`, **lines 9–12** (stack reservation)
+<img width="831" height="85" alt="image" src="https://github.com/user-attachments/assets/a639f5c1-a946-4ad3-80d9-60524e1d051d" />
 
-![P1T2-A stack reservation](screenshots/P1T2-A.png)
 
 The loader also installs its own Global Descriptor Table (null, code `0x08`, data `0x10`, each covering 4 GB) with `lgdt`, performs a far jump to reload `CS`, reloads the data segment registers, and finally transfers control to C with `call kmain`. If `kmain` ever returned, the loader would spin in `.loop`. `mov eax, 0xCAFEBABE` is kept at the top of `loader` so the Task 1 check still works on the full kernel.
 
-📸 **SCREENSHOT P1T2-B** — `source/loader.s`, **lines 31–46** (entry code, GDT load and `call kmain`)
+<img width="869" height="353" alt="image" src="https://github.com/user-attachments/assets/4099e0fe-a93d-4ea0-aa7c-38dd34c8e20e" />
 
-![P1T2-B loader entry](screenshots/P1T2-B.png)
 
 ### C functions
 
@@ -178,15 +165,13 @@ s32int sum_of_three(s32int arg1, s32int arg2, s32int arg3)
 }
 ```
 
-📸 **SCREENSHOT P1T2-C** — `source/functions.c`, **lines 3–42** (all four functions)
+<img width="1025" height="830" alt="image" src="https://github.com/user-attachments/assets/cf768817-16fb-4739-8db7-204f998dc7a0" />
 
-![P1T2-C functions.c](screenshots/P1T2-C.png)
 
 `kmain` (with `DEMO=0`) calls each function and prints the result to the screen:
 
-📸 **SCREENSHOT P1T2-D** — `source/kmain.c`, **lines 40–53** (calls to the C functions)
+<img width="761" height="305" alt="image" src="https://github.com/user-attachments/assets/d884caba-c87c-497c-b142-f6d6e3305f39" />
 
-![P1T2-D kmain calls](screenshots/P1T2-D.png)
 
 ### Running it
 
