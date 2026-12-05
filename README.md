@@ -419,9 +419,10 @@ Numeric arguments are validated by `k_parse_int` (a hand-written parser, since t
 
 ### Running it
 
-`make run-curses` boots the terminal. The session below exercises every command and the error paths: `help`, `echo hi there`, `sum 1 2 3`, `sum 1 2` (usage message), `color 14 1`, `version`, `clear`, an unknown command such as `foo`, and an empty line.
+`make run-curses` boots the terminal. The session below exercises every command and the error paths: `help`, `echo hi there`, `sum 1 2 3`, `sum 1 2` (usage message), `color 14 1`, `version`, an unknown command such as `foo`, and an empty line.
 
-<img width="652" height="471" alt="image" src="https://github.com/user-attachments/assets/a04f34a9-61a3-43c9-b057-fa03453ead32" />
+
+<img width="724" height="505" alt="image" src="https://github.com/user-attachments/assets/d6ed219f-96d0-42f9-bfed-ab44d00d22c2" />
 
 
 
