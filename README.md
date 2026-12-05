@@ -1,5 +1,5 @@
 
-# UFCFWK-15-2 Operating Systems: Worksheet 2 (Starting a Tiny OS, Inputs & Interrupts)
+# UFCFWK-15-2 Operating Systems: Worksheet 2 (Starting a Tiny OS, Inputs & Interrupts) by Prachyo Priyodip (25051121)
 
 ## Overview
 
@@ -170,16 +170,16 @@ s32int sum_of_three(s32int arg1, s32int arg2, s32int arg3)
 
 `kmain` (with `DEMO=0`) calls each function and prints the result to the screen:
 
-<img width="761" height="305" alt="image" src="https://github.com/user-attachments/assets/d884caba-c87c-497c-b142-f6d6e3305f39" />
+<img width="755" height="308" alt="image" src="https://github.com/user-attachments/assets/ec5285cf-e99b-4d63-aecb-a835917c1582" />
+
 
 
 ### Running it
 
 `make run-curses DEMO=0` shows the results of the calls: `sum_of_three(1, 2, 3) = 6`, `max_of_three(4, 99, 7) = 99`, `factorial(10) = 3628800`, `is_prime(97) = 1` and `is_prime(91) = 0`.
 
-📸 **SCREENSHOT P1T2-E** — terminal: `make clean && make run-curses DEMO=0`, showing the function results
+<img width="700" height="501" alt="image" src="https://github.com/user-attachments/assets/fae2e1d8-f186-4b34-b72b-064ef4b08d41" />
 
-![P1T2-E DEMO 0 output](screenshots/P1T2-E.png)
 
 ---
 
@@ -191,9 +191,8 @@ The text-mode screen is 80 columns by 25 rows. It is **memory-mapped**: each cel
 
 The blinking cursor is controlled through **I/O ports**: the position is sent as two bytes through port `0x3D4` (command: 14 for the high byte, 15 for the low byte) and port `0x3D5` (data). C cannot emit the `in` and `out` instructions, so `drivers/io.s` provides assembler wrappers `outb`, `outw` and `inb` that C calls using the normal calling convention.
 
-📸 **SCREENSHOT P1T3-A** — `drivers/frame_buffer.c`, **lines 4–14** (framebuffer address, ports and driver state)
+<img width="700" height="241" alt="image" src="https://github.com/user-attachments/assets/bf482b78-36b2-4620-b09d-39cbcc79bdc0" />
 
-![P1T3-A framebuffer constants](screenshots/P1T3-A.png)
 
 ```c
 static void update_cursor(void)
@@ -206,45 +205,35 @@ static void update_cursor(void)
 }
 ```
 
-📸 **SCREENSHOT P1T3-B** — `drivers/frame_buffer.c`, **lines 16–29** (`make_cell` and `update_cursor`)
+<img width="808" height="306" alt="image" src="https://github.com/user-attachments/assets/ab0343b4-9b40-4142-bdbf-0b4102087a2f" />
 
-![P1T3-B update_cursor](screenshots/P1T3-B.png)
 
-📸 **SCREENSHOT P1T3-F** — `drivers/io.s`, **lines 4–13** (`outb`) and **lines 26–33** (`inb`)
+<img width="528" height="214" alt="image" src="https://github.com/user-attachments/assets/765c5fcb-41ad-4043-a811-64a1d3afacfa" />
 
-![P1T3-F io.s](screenshots/P1T3-F.png)
 
 ### Scrolling and writing characters
 
 When output passes the last row, `scroll` copies every row up by one and blanks the bottom row. `fb_write_char` handles newline, backspace, tab and automatic line wrap, then stores the character in the cell under the cursor and advances the cursor:
 
-📸 **SCREENSHOT P1T3-C** — `drivers/frame_buffer.c`, **lines 32–41** (`scroll`)
+<img width="751" height="224" alt="image" src="https://github.com/user-attachments/assets/6de71289-32a8-4a01-a188-f462ffc66a01" />
 
-![P1T3-C scroll](screenshots/P1T3-C.png)
 
-📸 **SCREENSHOT P1T3-D** — `drivers/frame_buffer.c`, **lines 103–127** (`fb_write_char`)
+<img width="772" height="546" alt="image" src="https://github.com/user-attachments/assets/5f2c6d29-caec-4baf-9cc0-58539b78db6e" />
 
-![P1T3-D fb_write_char](screenshots/P1T3-D.png)
 
 ### The 2D API
 
 The driver is exposed as a two-dimensional API in `drivers/frame_buffer.h`: `fb_move(x, y)` positions the cursor, `fb_set_color(fg, bg)` sets the text colour, `fb_clear()` clears the screen, and `fb_write_char`, `fb_write_string`, `fb_write_int`, `fb_write_uint` and `fb_write_hex` print characters, strings and numbers. `fb_write_cell(x, y, c, fg, bg)` writes a single cell at a position without moving the cursor, and `fb_newline` and `fb_backspace` are used by the keyboard code in Part 2.
 
-📸 **SCREENSHOT P1T3-E** — `drivers/frame_buffer.h`, **lines 1–33** (the full API)
+<img width="873" height="726" alt="image" src="https://github.com/user-attachments/assets/f24c968f-6225-4897-a7f3-889b98d77e2f" />
 
-![P1T3-E frame_buffer.h](screenshots/P1T3-E.png)
 
 ### Test kernel
 
 `DEMO=0` exercises the whole API: a blue title bar, formatted numbers (positive, negative and hexadecimal), all 16 background colours, a label placed with `fb_move(30, 14)`, a single cell in the bottom-left corner, and a loop that prints 12 lines to force the screen to scroll.
 
-📸 **SCREENSHOT P1T3-G** — `source/kmain.c`, **lines 56–75** (palette, `fb_move` and scrolling test)
+<img width="930" height="438" alt="image" src="https://github.com/user-attachments/assets/c11570cb-e7f3-4fe4-b5ab-272612056787" />
 
-![P1T3-G kmain framebuffer test](screenshots/P1T3-G.png)
-
-📸 **SCREENSHOT P1T3-H** — terminal: `make clean && make run-curses DEMO=0`, showing the whole screen (colours, positioned label, scrolled text)
-
-![P1T3-H DEMO 0 full screen](screenshots/P1T3-H.png)
 
 ---
 
@@ -265,9 +254,8 @@ A key press follows this path:
 
 ### PIC setup
 
-📸 **SCREENSHOT P2T1-A** — `drivers/pic.c`, **lines 10–47** (`pic_remap` and `pic_acknowledge`)
+<img width="1032" height="791" alt="image" src="https://github.com/user-attachments/assets/cf0eacb1-d007-4c3f-bb96-b5c4f28c28ea" />
 
-![P2T1-A pic.c](screenshots/P2T1-A.png)
 
 ### IDT setup
 
@@ -284,9 +272,8 @@ outb(PIC_1_DATA, 0xFD);
 outb(PIC_2_DATA, 0xFF);
 ```
 
-📸 **SCREENSHOT P2T1-B** — `drivers/interrupts.c`, **lines 13–46** (`interrupts_init_descriptor` and `interrupts_install_idt`)
+<img width="1050" height="746" alt="image" src="https://github.com/user-attachments/assets/e15aec5b-b54a-4262-ae74-ac5243e3ca7c" />
 
-![P2T1-B IDT setup](screenshots/P2T1-B.png)
 
 ### Assembler stubs
 
@@ -302,37 +289,33 @@ interrupt_handler_%1:
 %endmacro
 ```
 
-📸 **SCREENSHOT P2T1-C** — `drivers/interrupt_asm.s`, **lines 7–54** (macros, common handler, instantiations)
+<img width="1057" height="880" alt="image" src="https://github.com/user-attachments/assets/e245cfa5-3e91-4536-8d33-7980bfa40480" />
 
-![P2T1-C interrupt_asm.s](screenshots/P2T1-C.png)
 
 ### The C interrupt handler
 
 For the keyboard interrupt, the handler loops while the controller's output buffer has data (bit 0 of port `0x64`). Each iteration reads a scan code (`keyboard_read_scan_code`), converts it to ASCII (`keyboard_process_scan_code`), and ignores key releases and unknown keys (which return `0`). In echo mode (`DEMO=1`) the character is drawn straight from the handler: backspace calls `fb_backspace`, enter calls `fb_newline`, and anything else calls `fb_write_char`. Every character is also stored in the input buffer for `getc()` (Task 2). Finally the interrupt is acknowledged. CPU exceptions 0, 13 and 14 print a red error screen showing the exception number, error code and `EIP`, then halt.
 
-📸 **SCREENSHOT P2T1-D** — `drivers/interrupts.c`, **lines 66–103** (`interrupt_handler`)
+<img width="1194" height="814" alt="image" src="https://github.com/user-attachments/assets/a9e9ecdb-ed26-48ab-96bb-96992d89866c" />
 
-![P2T1-D interrupt_handler](screenshots/P2T1-D.png)
 
 ### Scan code conversion
 
 The keyboard sends **scan codes** (set 1), not ASCII. Two lookup tables (one normal, one for Shift held) map scan codes `0x00–0x39` to characters; key releases (bit 7 set) are ignored. The `0xE0` prefix used by extended keys such as the arrows is detected and both bytes are skipped, and the two Shift keys update a `shift_down` flag.
 
-📸 **SCREENSHOT P2T1-E** — `drivers/keyboard.c`, **lines 14–29** (scan code tables)
+<img width="992" height="350" alt="image" src="https://github.com/user-attachments/assets/b104b173-7c3c-4e6f-a9da-2d4b9a29f4fa" />
 
-![P2T1-E scan code tables](screenshots/P2T1-E.png)
 
-📸 **SCREENSHOT P2T1-F** — `drivers/keyboard.c`, **lines 45–78** (`keyboard_scan_code_to_ascii` and `keyboard_process_scan_code`)
+<img width="1003" height="745" alt="image" src="https://github.com/user-attachments/assets/a964b5f1-5b1b-4fec-9ccf-42a8fca27edf" />
 
-![P2T1-F scan code conversion](screenshots/P2T1-F.png)
 
 ### Running it
 
 `make run-curses DEMO=1` prints a banner and then echoes everything typed. Letters, digits, Shift, Backspace and Enter all work.
 
-📸 **SCREENSHOT P2T1-G** — terminal: `make clean && make run-curses DEMO=1`, with some typed text (including a backspace and a new line)
+<img width="532" height="214" alt="image" src="https://github.com/user-attachments/assets/e2832cec-367e-404c-bf6c-dd56da93f11c" />
 
-![P2T1-G keyboard echo](screenshots/P2T1-G.png)
+
 
 ---
 
@@ -342,9 +325,8 @@ The keyboard sends **scan codes** (set 1), not ASCII. Two lookup tables (one nor
 
 Keys typed while the kernel is busy must not be lost, so the interrupt handler stores them in a 256-byte **circular buffer**. `kb_head` is where the handler writes the next character and `kb_tail` is where the reader takes the next one. The buffer is empty when `head == tail` and full when `head + 1 == tail`, so 255 of the 256 slots are usable. The size is a power of two, so wrapping around is a cheap `& 255` instead of a modulo.
 
-📸 **SCREENSHOT P2T2-A** — `drivers/keyboard.c`, **lines 10–12** (buffer size and mask) and **lines 35–37** (buffer, head and tail)
+<img width="772" height="71" alt="image" src="https://github.com/user-attachments/assets/5ea62c20-1081-4a14-8f37-2a9f228f85e5" />
 
-![P2T2-A buffer definition](screenshots/P2T2-A.png)
 
 ```c
 s32int keyboard_buffer_put(u8int c)
@@ -363,33 +345,29 @@ s32int keyboard_buffer_put(u8int c)
 
 Only the interrupt handler ever changes `kb_head`, and only the reader ever changes `kb_tail`; both are `volatile`, and `head` is advanced only after the byte has been stored. With exactly one producer and one consumer, this is safe without locks. If the buffer is full, a new key is dropped rather than overwriting unread input.
 
-📸 **SCREENSHOT P2T2-B** — `drivers/keyboard.c`, **lines 83–105** (`keyboard_buffer_put` and `getc_nonblock`)
+<img width="886" height="509" alt="image" src="https://github.com/user-attachments/assets/a4817710-22ff-4309-a915-6f25ec3c56b5" />
 
-![P2T2-B put and nonblocking get](screenshots/P2T2-B.png)
 
 ### `getc()`
 
 `getc()` removes and returns one character. If the buffer is empty it **sleeps** instead of spinning: it disables interrupts, re-checks the buffer, and if it is still empty executes `sti; hlt`. The `sti` instruction only takes effect after the following instruction, so no interrupt can slip in between the check and the `hlt`, and the key press that wakes the CPU is handled immediately. `getc_nonblock()` is the non-blocking variant and returns `-1` when there is nothing to read.
 
-📸 **SCREENSHOT P2T2-C** — `drivers/keyboard.c`, **lines 107–125** (`getc`)
+<img width="792" height="421" alt="image" src="https://github.com/user-attachments/assets/9b24dc03-a7ee-4eef-afef-7666e9760242" />
 
-![P2T2-C getc](screenshots/P2T2-C.png)
 
 ### `readline()`
 
 `readline(buf, size)` reads characters with `getc()` until Enter, echoing each one to the screen and storing it in the caller's buffer. Backspace removes the previous character but never deletes past the start of the line. Control characters are ignored. Once the line is `size - 1` characters long, further keys are dropped so the buffer can never overflow, and the string is always null-terminated. The return value is the line length.
 
-📸 **SCREENSHOT P2T2-D** — `drivers/keyboard.c`, **lines 127–158** (`readline`)
+<img width="937" height="705" alt="image" src="https://github.com/user-attachments/assets/cba997bf-7648-4ddd-a4b8-f845e45d54eb" />
 
-![P2T2-D readline](screenshots/P2T2-D.png)
 
 ### Running it
 
 `make run-curses DEMO=2` repeatedly prompts with `type>` and prints what was typed along with its length. To test the safety limits, type a line longer than 63 characters (the extra characters are ignored), and test Backspace at the start of a line.
 
-📸 **SCREENSHOT P2T2-E** — terminal: `make clean && make run-curses DEMO=2`, with a normal line, a backspace edit, and a line longer than 63 characters
+<img width="724" height="158" alt="image" src="https://github.com/user-attachments/assets/d6f20fcf-0ec1-4f98-8359-512b1dc0b970" />
 
-![P2T2-E DEMO 2](screenshots/P2T2-E.png)
 
 ---
 
@@ -407,27 +385,21 @@ struct command {
 };
 ```
 
-📸 **SCREENSHOT P2T3-A** — `source/terminal.c`, **lines 13–17** (`struct command`) and **lines 122–132** (command table)
+<img width="536" height="111" alt="image" src="https://github.com/user-attachments/assets/d6782336-4375-4ac8-8598-f776699ad88d" />
 
-![P2T3-A command table](screenshots/P2T3-A.png)
 
 `split_token` skips leading spaces, ends the first word with a `'\0'` in place, and returns a pointer to the remaining text. The same helper parses both the command name and numeric arguments:
 
-📸 **SCREENSHOT P2T3-B** — `source/terminal.c`, **lines 22–43** (`split_token`)
+<img width="847" height="481" alt="image" src="https://github.com/user-attachments/assets/49b0badb-e063-44a2-ab08-f1bcb980b029" />
 
-![P2T3-B split_token](screenshots/P2T3-B.png)
 
 `terminal_execute` ignores empty lines, searches the table with `k_strcmp`, and prints `Unknown command` followed by a hint for anything it does not recognise:
 
-📸 **SCREENSHOT P2T3-C** — `source/terminal.c`, **lines 148–166** (`terminal_execute`)
+<img width="801" height="414" alt="image" src="https://github.com/user-attachments/assets/2f9ade82-0d47-469e-b9fd-9657f38f98f5" />
 
-![P2T3-C terminal_execute](screenshots/P2T3-C.png)
 
-`terminal_run` prints a banner and loops forever: prompt in green, `readline`, `terminal_execute`.
+<img width="921" height="448" alt="image" src="https://github.com/user-attachments/assets/717509eb-81d5-4dcb-b88f-aeaa958b63ec" />
 
-📸 **SCREENSHOT P2T3-D** — `source/terminal.c`, **lines 168–186** (`terminal_run`)
-
-![P2T3-D terminal_run](screenshots/P2T3-D.png)
 
 ### Commands
 
@@ -443,21 +415,15 @@ struct command {
 
 Numeric arguments are validated by `k_parse_int` (a hand-written parser, since there is no C library) so bad input prints a usage message instead of misbehaving. `shutdown` writes the ACPI power-off value to the QEMU power-management ports, which makes QEMU exit, and falls back to halting the CPU:
 
-📸 **SCREENSHOT P2T3-E** — `source/terminal.c`, **lines 109–120** (`cmd_shutdown`)
-
-![P2T3-E cmd_shutdown](screenshots/P2T3-E.png)
+<img width="787" height="268" alt="image" src="https://github.com/user-attachments/assets/2efc87b5-29a8-45b8-9035-c4b0d34d7fc5" />
 
 ### Running it
 
 `make run-curses` boots the terminal. The session below exercises every command and the error paths: `help`, `echo hi there`, `sum 1 2 3`, `sum 1 2` (usage message), `color 14 1`, `version`, `clear`, an unknown command such as `foo`, and an empty line.
 
-📸 **SCREENSHOT P2T3-F** — terminal: a `myos>` session showing `help`, `echo`, `sum`, `color`, an unknown command and an empty line
+<img width="652" height="471" alt="image" src="https://github.com/user-attachments/assets/a04f34a9-61a3-43c9-b057-fa03453ead32" />
 
-![P2T3-F terminal session](screenshots/P2T3-F.png)
 
-📸 **SCREENSHOT P2T3-G** — terminal: the `shutdown` command and QEMU exiting back to the shell prompt
-
-![P2T3-G shutdown](screenshots/P2T3-G.png)
 
 ---
 
