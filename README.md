@@ -447,8 +447,3 @@ The code in the worksheet handouts needed a number of changes to build and run c
 | Reliance on GRUB's own GDT | its contents are not guaranteed | own GDT in `loader.s` |
 | No Shift key handling | cannot type capitals or symbols | Shift state handled, extended `0xE0` keys ignored |
 
----
-
-## Problems Encountered
-
-📝 **TODO (write 2–4 bullets in your own words):** for example the `missing separator` Makefile error caused by pasting shell commands into a file, building in the wrong directory, or anything that went wrong when booting in QEMU, and how you fixed each one.
